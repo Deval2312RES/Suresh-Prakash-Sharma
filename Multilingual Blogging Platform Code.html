@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalBlog - Multilingual Blogging Platform</title>
+    
+    <!-- Quill.js Rich Text Editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #10b981;
+            --accent-color: #f97316;
+            --dark-color: #1f2937;
+            --light-color: #f9fafb;
+            --text-color: #374151;
+            --border-color: #e5e7eb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-color);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav a:hover {
+            opacity: 0.8;
+        }
+        
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .language-selector select {
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        /* Auth Styles */
+        .auth-section {
+            background: white;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .auth-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .auth-tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        
+        /* Blog Editor */
+        .editor-section {
+            background: white;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .post-title {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .language-tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .language-tag {
+            background: var(--light-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+        
+        .language-tag.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        #editor {
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+        
+        /* Blog Posts */
+        .blog-posts {
+            margin: 2rem 0;
+        }
+        
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-tab {
+            padding: 8px 16px;
+            background: var(--light-color);
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+        
+        .filter-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .post-author {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
+        .post-date {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .post-title-large {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        .post-content {
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+        
+        .post-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+        
+        .post-action:hover {
+            color: var(--primary-color);
+        }
+        
+        .post-language {
+            background: var(--light-color);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        /* Comments */
+        .comments-section {
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+        
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .comment-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+        
+        .comment {
+            background: var(--light-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comment-author {
+            font-weight: 500;
+        }
+        
+        .comment-date {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+        
+        /* Sharing Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .share-options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        
+        .share-option {
+            padding: 10px 15px;
+            background: var(--light-color);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .share-option:hover {
+            background: var(--border-color);
+        }
+        
+        .share-link {
+            display: flex;
+            gap: 10px;
+            margin: 1rem 0;
+        }
+        
+        .share-link input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+        
+        .copy-btn {
+            padding: 10px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .editor-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .posts-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .filter-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .post-footer {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .share-options {
+                flex-direction: column;
+            }
+        }
+        
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mt-2 {
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-globe-americas"></i>
+                GlobalBlog
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link" data-i18n="nav.home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-i18n="nav.blog">Blog</a></li>
+                    <li><a href="#" class="nav-link" data-i18n="nav.about">About</a></li>
+                    <li><a href="#" class="nav-link" data-i18n="nav.contact">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="language-selector">
+                <i class="fas fa-language"></i>
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="zh">中文</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Authentication Section -->
+        <section id="auth-section" class="auth-section">
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Login</div>
+                <div class="auth-tab" data-tab="register">Register</div>
+            </div>
+            
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm">Confirm Password</label>
+                    <input type="password" id="register-confirm" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+        </section>
+
+        <!-- Blog Editor (Visible when logged in) -->
+        <section id="editor-section" class="editor-section hidden">
+            <div class="editor-header">
+                <h2 data-i18n="editor.title">Create New Post</h2>
+                <button id="save-draft" class="btn">Save Draft</button>
+            </div>
+            
+            <input type="text" class="post-title" placeholder="Post Title" id="post-title">
+            
+            <div class="language-tags">
+                <div class="language-tag active" data-lang="en">English</div>
+                <div class="language-tag" data-lang="es">Español</div>
+                <div class="language-tag" data-lang="fr">Français</div>
+                <div class="language-tag" data-lang="de">Deutsch</div>
+                <div class="language-tag" data-lang="zh">中文</div>
+            </div>
+            
+            <div id="editor"></div>
+            
+            <button id="publish-post" class="btn btn-primary">Publish Post</button>
+        </section>
+
+        <!-- Blog Posts Section -->
+        <section class="blog-posts">
+            <div class="posts-header">
+                <h2 data-i18n="posts.title">Latest Blog Posts</h2>
+                <div class="filter-tabs">
+                    <div class="filter-tab active" data-filter="all">All Languages</div>
+                    <div class="filter-tab" data-filter="en">English</div>
+                    <div class="filter-tab" data-filter="es">Español</div>
+                    <div class="filter-tab" data-filter="fr">Français</div>
+                </div>
+            </div>
+            
+            <div id="posts-container">
+                <!-- Posts will be dynamically inserted here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Sharing Modal -->
+    <div id="share-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="share.title">Share This Post</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="share-options">
+                <div class="share-option" data-platform="facebook">
+                    <i class="fab fa-facebook"></i> Facebook
+                </div>
+                <div class="share-option" data-platform="twitter">
+                    <i class="fab fa-twitter"></i> Twitter
+                </div>
+                <div class="share-option" data-platform="linkedin">
+                    <i class="fab fa-linkedin"></i> LinkedIn
+                </div>
+            </div>
+            <div class="share-link">
+                <input type="text" id="share-url" readonly>
+                <button class="copy-btn" data-i18n="share.copy">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Internationalization support
+        const translations = {
+            en: {
+                "nav.home": "Home",
+                "nav.blog": "Blog",
+                "nav.about": "About",
+                "nav.contact": "Contact",
+                "editor.title": "Create New Post",
+                "posts.title": "Latest Blog Posts",
+                "share.title": "Share This Post",
+                "share.copy": "Copy",
+                "comment.placeholder": "Write a comment...",
+                "comment.post": "Post Comment",
+                "post.like": "Like",
+                "post.comment": "Comment",
+                "post.share": "Share"
+            },
+            es: {
+                "nav.home": "Inicio",
+                "nav.blog": "Blog",
+                "nav.about": "Acerca de",
+                "nav.contact": "Contacto",
+                "editor.title": "Crear Nueva Publicación",
+                "posts.title": "Últimas Publicaciones",
+                "share.title": "Compartir Esta Publicación",
+                "share.copy": "Copiar",
+                "comment.placeholder": "Escribe un comentario...",
+                "comment.post": "Publicar Comentario",
+                "post.like": "Me gusta",
+                "post.comment": "Comentar",
+                "post.share": "Compartir"
+            },
+            fr: {
+                "nav.home": "Accueil",
+                "nav.blog": "Blog",
+                "nav.about": "À propos",
+                "nav.contact": "Contact",
+                "editor.title": "Créer un Nouvel Article",
+                "posts.title": "Derniers Articles",
+                "share.title": "Partager Cet Article",
+                "share.copy": "Copier",
+                "comment.placeholder": "Écrire un commentaire...",
+                "comment.post": "Publier le commentaire",
+                "post.like": "J'aime",
+                "post.comment": "Commenter",
+                "post.share": "Partager"
+            },
+            de: {
+                "nav.home": "Startseite",
+                "nav.blog": "Blog",
+                "nav.about": "Über uns",
+                "nav.contact": "Kontakt",
+                "editor.title": "Neuen Beitrag erstellen",
+                "posts.title": "Neueste Blog-Beiträge",
+                "share.title": "Diesen Beitrag teilen",
+                "share.copy": "Kopieren",
+                "comment.placeholder": "Schreibe einen Kommentar...",
+                "comment.post": "Kommentar posten",
+                "post.like": "Gefällt mir",
+                "post.comment": "Kommentieren",
+                "post.share": "Teilen"
+            },
+            zh: {
+                "nav.home": "首页",
+                "nav.blog": "博客",
+                "nav.about": "关于",
+                "nav.contact": "联系",
+                "editor.title": "创建新文章",
+                "posts.title": "最新博客文章",
+                "share.title": "分享此文章",
+                "share.copy": "复制",
+                "comment.placeholder": "写评论...",
+                "comment.post": "发表评论",
+                "post.like": "点赞",
+                "post.comment": "评论",
+                "post.share": "分享"
+            }
+        };
+
+        // Initialize Quill editor
+        const quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    [{ 'header': [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    ['link', 'image'],
+                    ['clean']
+                ]
+            },
+            placeholder: 'Write your blog post here...'
+        });
+
+        // App State
+        let currentLanguage = 'en';
+        let currentUser = null;
+        let posts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+        let currentPostLanguage = 'en';
+
+        // Initialize the application
+        function initApp() {
+            setupEventListeners();
+            loadSamplePosts();
+            updateUI();
+            translatePage();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Language selection
+            document.getElementById('language-select').addEventListener('change', (e) => {
+                currentLanguage = e.target.value;
+                translatePage();
+            });
+
+            // Auth tabs
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(`${tabName}-form`).classList.add('active');
+                });
+            });
+
+            // Login form
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                loginUser(email, password);
+            });
+
+            // Register form
+            document.getElementById('register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                registerUser(name, email, password);
+            });
+
+            // Language tags in editor
+            document.querySelectorAll('.language-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    document.querySelectorAll('.language-tag').forEach(t => t.classList.remove('active'));
+                    tag.classList.add('active');
+                    currentPostLanguage = tag.getAttribute('data-lang');
+                });
+            });
+
+            // Publish post
+            document.getElementById('publish-post').addEventListener('click', publishPost);
+
+            // Save draft
+            document.getElementById('save-draft').addEventListener('click', saveDraft);
+
+            // Filter tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const filter = tab.getAttribute('data-filter');
+                    filterPosts(filter);
+                });
+            });
+
+            // Modal events
+            document.querySelector('.close-modal').addEventListener('click', closeModal);
+            document.querySelectorAll('.share-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const platform = option.getAttribute('data-platform');
+                    shareOnPlatform(platform);
+                });
+            });
+            document.querySelector('.copy-btn').addEventListener('click', copyShareLink);
+        }
+
+        // Translation function
+        function translatePage() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[currentLanguage] && translations[currentLanguage][key]) {
+                    element.textContent = translations[currentLanguage][key];
+                }
+            });
+        }
+
+        // User authentication
+        function loginUser(email, password) {
+            // Simulate login (in a real app, this would be an API call)
+            const users = JSON.parse(localStorage.getItem('blogUsers')) || [];
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                updateUI();
+                alert('Login successful!');
+            } else {
+                alert('Invalid credentials');
+            }
+        }
+
+        function registerUser(name, email, password) {
+            const users = JSON.parse(localStorage.getItem('blogUsers')) || [];
+            
+            if (users.some(u => u.email === email)) {
+                alert('Email already registered');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                createdAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('blogUsers', JSON.stringify(users));
+            currentUser = newUser;
+            updateUI();
+            alert('Registration successful!');
+        }
+
+        // Blog post management
+        function publishPost() {
+            const title = document.getElementById('post-title').value;
+            const content = quill.root.innerHTML;
+            
+            if (!title || !content) {
+                alert('Please provide a title and content');
+                return;
+            }
+            
+            const newPost = {
+                id: Date.now(),
+                title,
+                content,
+                author: currentUser.name,
+                authorId: currentUser.id,
+                language: currentPostLanguage,
+                createdAt: new Date().toISOString(),
+                likes: 0,
+                comments: []
+            };
+            
+            posts.unshift(newPost);
+            localStorage.setItem('blogPosts', JSON.stringify(posts));
+            
+            // Clear editor
+            document.getElementById('post-title').value = '';
+            quill.setText('');
+            
+            updatePosts();
+            alert('Post published successfully!');
+        }
+
+        function saveDraft() {
+            alert('Draft saved (this would save to localStorage in a real implementation)');
+        }
+
+        function filterPosts(language) {
+            const filteredPosts = language === 'all' 
+                ? posts 
+                : posts.filter(post => post.language === language);
+            
+            renderPosts(filteredPosts);
+        }
+
+        function updatePosts() {
+            renderPosts(posts);
+        }
+
+        function renderPosts(postsToRender) {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+            
+            if (postsToRender.length === 0) {
+                container.innerHTML = '<div class="text-center">No posts found</div>';
+                return;
+            }
+            
+            postsToRender.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post-card';
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-author">${post.author}</div>
+                        <div class="post-date">${formatDate(post.createdAt)}</div>
+                    </div>
+                    <h3 class="post-title-large">${post.title}</h3>
+                    <div class="post-content">
+                        ${post.content}
+                    </div>
+                    <div class="post-footer">
+                        <div class="post-actions">
+                            <div class="post-action" onclick="likePost(${post.id})">
+                                <i class="fas fa-heart"></i>
+                                <span data-i18n="post.like">Like</span> (${post.likes})
+                            </div>
+                            <div class="post-action" onclick="focusComment(${post.id})">
+                                <i class="fas fa-comment"></i>
+                                <span data-i18n="post.comment">Comment</span> (${post.comments.length})
+                            </div>
+                            <div class="post-action" onclick="openShareModal(${post.id})">
+                                <i class="fas fa-share"></i>
+                                <span data-i18n="post.share">Share</span>
+                            </div>
+                        </div>
+                        <div class="post-language">${post.language.toUpperCase()}</div>
+                    </div>
+                    <div class="comments-section" id="comments-${post.id}">
+                        <div class="comment-form">
+                            <input type="text" class="comment-input" placeholder="Write a comment..." id="comment-input-${post.id}">
+                            <button class="btn btn-primary" onclick="addComment(${post.id})">Post</button>
+                        </div>
+                        ${renderComments(post.comments)}
+                    </div>
+                `;
+                container.appendChild(postElement);
+            });
+            
+            translatePage();
+        }
+
+        function renderComments(comments) {
+            if (comments.length === 0) return '';
+            
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-header">
+                        <div class="comment-author">${comment.author}</div>
+                        <div class="comment-date">${formatDate(comment.createdAt)}</div>
+                    </div>
+                    <div class="comment-content">${comment.content}</div>
+                </div>
+            `).join('');
+        }
+
+        function addComment(postId) {
+            if (!currentUser) {
+                alert('Please login to comment');
+                return;
+            }
+            
+            const input = document.getElementById(`comment-input-${postId}`);
+            const content = input.value.trim();
+            
+            if (!content) return;
+            
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({
+                    id: Date.now(),
+                    author: currentUser.name,
+                    content,
+                    createdAt: new Date().toISOString()
+                });
+                
+                localStorage.setItem('blogPosts', JSON.stringify(posts));
+                updatePosts();
+                input.value = '';
+            }
+        }
+
+        function likePost(postId) {
+            if (!currentUser) {
+                alert('Please login to like posts');
+                return;
+            }
+            
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.likes++;
+                localStorage.setItem('blogPosts', JSON.stringify(posts));
+                updatePosts();
+            }
+        }
+
+        function focusComment(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            if (input) {
+                input.focus();
+            }
+        }
+
+        // Sharing functionality
+        function openShareModal(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                const shareUrl = `${window.location.origin}${window.location.pathname}?post=${postId}`;
+                document.getElementById('share-url').value = shareUrl;
+                document.getElementById('share-modal').style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('share-modal').style.display = 'none';
+        }
+
+        function shareOnPlatform(platform) {
+            const url = encodeURIComponent(document.getElementById('share-url').value);
+            let shareUrl;
+            
+            switch(platform) {
+                case 'facebook':
+                    shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+                    break;
+                case 'twitter':
+                    shareUrl = `https://twitter.com/intent/tweet?url=${url}`;
+                    break;
+                case 'linkedin':
+                    shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+                    break;
+                default:
+                    return;
+            }
+            
+            window.open(shareUrl, '_blank');
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('share-url');
+            input.select();
+            document.execCommand('copy');
+            alert('Link copied to clipboard!');
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString(currentLanguage, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function updateUI() {
+            const authSection = document.getElementById('auth-section');
+            const editorSection = document.getElementById('editor-section');
+            
+            if (currentUser) {
+                authSection.classList.add('hidden');
+                editorSection.classList.remove('hidden');
+            } else {
+                authSection.classList.remove('hidden');
+                editorSection.classList.add('hidden');
+            }
+            
+            updatePosts();
+        }
+
+        // Sample data for demonstration
+        function loadSamplePosts() {
+            if (posts.length === 0) {
+                posts = [
+                    {
+                        id: 1,
+                        title: "Welcome to GlobalBlog",
+                        content: `<p>Welcome to our multilingual blogging platform! This is a sample post to demonstrate the features of GlobalBlog.</p>
+                                 <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/37402f74-ed9a-40b3-bfcf-a764da05671b.png" alt="Modern blogging workspace with laptop, notebook, and plants on a wooden desk" />`,
+                        author: "Admin",
+                        authorId: 1,
+                        language: "en",
+                        createdAt: new Date().toISOString(),
+                        likes: 15,
+                        comments: [
+                            {
+                                id: 1,
+                                author: "Jane Doe",
+                                content: "Great platform! Looking forward to reading more content.",
+                                createdAt: new Date(Date.now() - 86400000).toISOString()
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "Bienvenido a GlobalBlog",
+                        content: `<p>¡Bienvenido a nuestra plataforma de blogs multilingüe! Este es un post de ejemplo para demostrar las características de GlobalBlog.</p>`,
+                        author: "Admin",
+                        authorId: 1,
+                        language: "es",
+                        createdAt: new Date(Date.now() - 172800000).toISOString(),
+                        likes: 8,
+                        comments: []
+                    }
+                ];
+                localStorage.setItem('blogPosts', JSON.stringify(posts));
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
+
